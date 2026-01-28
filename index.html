@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+  height:100vh;
+  background:linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+  overflow:hidden;
+  color:#fff;
+}
+.container{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.card{
+  width:90%;
+  max-width:420px;
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(18px);
+  border-radius:25px;
+  padding:30px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.3);
+  animation:fadeIn 2s ease;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:scale(0.9);}
+  to{opacity:1;transform:scale(1);}
+}
+h1{font-size:28px;margin-bottom:15px;}
+p{font-size:16px;line-height:1.7;min-height:90px;}
+button{
+  margin-top:20px;
+  padding:12px 25px;
+  border:none;
+  border-radius:25px;
+  font-size:15px;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{transform:scale(1.05);}
+.yes{background:#ff4d6d;color:white;}
+.no{background:transparent;border:1px solid #fff;color:white;}
+.hidden{display:none;}
+.bounce{animation:bounce 1.5s infinite;}
+@keyframes bounce{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-10px);}
+}
+
+/* Floating hearts */
+.heart{
+  position:absolute;
+  font-size:20px;
+  animation:float 6s linear infinite;
+  opacity:0.6;
+}
+@keyframes float{
+  from{transform:translateY(100vh) scale(0.5);}
+  to{transform:translateY(-10vh) scale(1.2);}
+}
+
+/* Click overlay */
+#startOverlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  cursor:pointer;
+  z-index:999;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 ONLINE AUDIO LINKS -->
+<audio id="ambientMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_2f97b5f3b3.mp3" type="audio/mp3">
+</audio>
+
+<audio id="happyMusic">
+  <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_946bfc55d1.mp3" type="audio/mp3">
+</audio>
+
+<audio id="sadMusic">
+  <source src="https://cdn.pixabay.com/audio/2022/08/02/audio_6e2c7c7e32.mp3" type="audio/mp3">
+</audio>
+
+<!-- Overlay -->
+<div id="startOverlay">Click anywhere to start 💖</div>
+
+<div class="container">
+  <div class="card">
+    <h1 class="bounce">Hey You 🌙</h1>
+    <p id="text"></p>
+
+    <div id="buttons" class="hidden">
+      <button class="yes" onclick="accept()">💖 Yes</button>
+      <button class="no" onclick="reject()">💔 Not Ready</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const lines = [
+  "I didn’t come here to impress you...",
+  "I came here to be honest.",
+  "In this world full of passwords,",
+  "you are the only one that can unlock my heart.",
+  "No hacker, no shortcut, no replacement.",
+  "Even if there is 0.000001% hope...",
+  "one message from you is enough.",
+  "If you say no, I’ll respect it.",
+  "If you say yes, I’ll protect it.",
+  "So… will you be mine?"
+];
+
+let index=0,char=0;
+const textEl=document.getElementById("text");
+const buttons=document.getElementById("buttons");
+const ambient=document.getElementById("ambientMusic");
+
+function typeLine(){
+  if(char<lines[index].length){
+    textEl.innerHTML+=lines[index].charAt(char++);
+    setTimeout(typeLine,40);
+  }else{
+    setTimeout(()=>{
+      char=0; index++;
+      textEl.innerHTML="";
+      if(index<lines.length) typeLine();
+      else buttons.classList.remove("hidden");
+    },1200);
+  }
+}
+typeLine();
+
+/* Start music on click */
+document.getElementById("startOverlay").onclick=()=>{
+  ambient.volume=0.3;
+  ambient.play();
+  document.getElementById("startOverlay").remove();
+};
+
+/* Hearts */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(15+Math.random()*25)+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},600);
+
+/* Fade out */
+function fadeOut(audio){
+  const f=setInterval(()=>{
+    if(audio.volume>0.05) audio.volume-=0.05;
+    else{audio.pause();clearInterval(f);}
+  },100);
+}
+
+/* Accept */
+function accept(){
+  fadeOut(ambient);
+  const happy=document.getElementById("happyMusic");
+  happy.volume=0.5;
+  happy.play();
+  textEl.innerHTML="You just made my heart smile 💞<br>I promise effort, patience and respect.";
+  buttons.innerHTML="<button class='yes'>🌈 Thank You</button>";
+}
+
+/* Reject */
+function reject(){
+  fadeOut(ambient);
+  const sad=document.getElementById("sadMusic");
+  sad.volume=0.4;
+  sad.play();
+  textEl.innerHTML=
+  "That’s okay 🌙<br>" +
+  "My heart stays open only for you.<br>" +
+  "I’ll become better, stronger,<br>" +
+  "and wait with respect.";
+  buttons.innerHTML="<button class='no'>🤍 Thank You For Being Honest</button>";
+}
+</script>
+
+</body>
+</html>
